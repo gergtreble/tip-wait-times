@@ -1,0 +1,43 @@
+# Paste into a new automation with "Edit in YAML".
+# Replace YOUR_WEBHOOK_ID with a long random string and keep it private.
+alias: "Tip wait times: receive from Mac"
+description: >-
+  The Mac reads the tip wait times page every 15 minutes during opening hours
+  and posts the five values here. A post with any missing or odd value is ignored.
+mode: queued
+max: 3
+triggers:
+  - trigger: webhook
+    webhook_id: YOUR_WEBHOOK_ID
+    allowed_methods:
+      - POST
+    local_only: true
+conditions:
+  - condition: template
+    value_template: >-
+      {% set d = trigger.json | default({}, true) %}
+      {% set ns = namespace(ok=true) %}
+      {% for k in ['beighton','blackstock','shirecliffe','deepcar','high_green'] %}
+        {% set m = (d.get(k) or {}).get('minutes') %}
+        {% if not (m is number and 0 <= m <= 600) %}{% set ns.ok = false %}{% endif %}
+      {% endfor %}
+      {{ ns.ok }}
+actions:
+  - repeat:
+      for_each:
+        - beighton
+        - blackstock
+        - shirecliffe
+        - deepcar
+        - high_green
+      sequence:
+        - action: input_number.set_value
+          target:
+            entity_id: "input_number.tip_raw_{{ repeat.item }}"
+          data:
+            value: "{{ trigger.json[repeat.item].minutes }}"
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.tip_times_last_read
+    data:
+      timestamp: "{{ now().timestamp() }}"

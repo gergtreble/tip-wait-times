@@ -1,0 +1,8 @@
+config.json
+state.json
+state.tmp
+run-once
+.lock
+tip_wait_times.log*
+__pycache__/
+.DS_Store
