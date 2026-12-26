@@ -2,7 +2,7 @@
 
 Veolia Sheffield publishes [live wait times](https://www.sheffield.veolia.co.uk/hwrc-wait-times) for the city's five household waste recycling centres. This gets them into Home Assistant as sensors, using an always-on Mac and ordinary Safari.
 
-**Status, 24 December 2026:** a reading taken by hand reached Home Assistant and all five sensors matched it. The scheduled job can open Safari and read the page, but it hasn't yet delivered a reading. Its two test runs that evening found "NO DATA" for every tip, probably because they were closed.
+**Status, 26 December 2026:** working. The scheduled job delivered a reading about every 15 minutes through opening hours on 25 December and again on the morning of 26 December, and the sensors went unavailable about 40 minutes after the last one. All of those scheduled readings were 0 minutes, probably because the tips were shut for Christmas. Non-zero numbers have been checked from a run by hand, but not yet from the schedule.
 
 ## How it works
 
@@ -116,7 +116,7 @@ rm ~/Library/LaunchAgents/local.tip-wait-times.plist
 
 - **What the number means:** Veolia labels it "Estimated delay" but describes it as the "average time people are spending on site". It may include unloading as well as queuing.
 - **One missing tip stops the lot:** if any tip has no number, nothing is sent for the other four either.
-- **Holidays:** the script takes its hours from the page, which showed only standard winter hours. It doesn't know about Christmas closures.
+- **Holidays:** the script takes its hours from the page, which showed only standard winter hours. It doesn't know about Christmas closures. On 25 December it recorded 0 minutes for every tip, so a 0 can mean closed as well as no wait.
 - **Locked screen:** reading by hand worked with the screen locked. The scheduled job hasn't been tested that way.
 - **Page changes:** the script reads the visible text, so a redesign could break it. It logs an error and sends nothing rather than guessing.
 
